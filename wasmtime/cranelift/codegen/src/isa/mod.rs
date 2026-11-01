@@ -86,6 +86,7 @@ mod pulley_shared;
 pub mod unwind;
 
 mod call_conv;
+mod ssa;
 mod winch;
 
 /// Returns a builder that can create a corresponding `TargetIsa`
