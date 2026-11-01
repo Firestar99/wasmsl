@@ -1,5 +1,5 @@
 pub use crate::isa::spirv::inst::emit::EmitInfo;
-pub use crate::isa::spirv::lower::isle::generated_code::{Def, MInst as Inst, Use};
+pub use crate::isa::spirv::lower::isle::generated_code::{Def, MInst as Inst, Use, TypeInt};
 use crate::isa::ssa::{SsaAbi, SsaInst};
 use crate::machinst::{
     ArgPair, CallType, Callee, MachTerminator, OperandVisitor, OperandVisitorImpl, RetPair,
@@ -9,6 +9,7 @@ use alloc::vec::Vec;
 use regalloc2::{OperandConstraint, OperandKind, OperandPos};
 
 mod emit;
+mod ty;
 
 pub type SpirvCallee = Callee<SsaAbi<Inst>>;
 
