@@ -5,7 +5,7 @@
 
 use cranelift_codegen::isa::spirv::inst::SPIRV_VOID;
 use rspirv2::core::inst::{
-    OpCapability, OpEntryPoint, OpExecutionMode, OpFunction, OpFunctionEnd, OpLabel, OpMemoryModel,
+    OpCapability, OpEntryPoint, OpExecutionMode, OpFunction, OpFunctionEnd, OpMemoryModel,
     OpTypeFunction,
 };
 use rspirv2::core::inst_set::CoreInstSet;
@@ -21,7 +21,6 @@ use rspirv2::vec::InstVec;
 /// **Must not collide with preamble or emission!**
 pub const ENTRY_POINT_ID: IdResult = IdResult(100);
 pub const TYPE_FUNCTION_VOID: IdResult = IdResult(101);
-pub const ENTRY_POINT_LABEL: IdResult = IdResult(102);
 
 /// merge parts to make a proper module with the required logical layout
 pub fn make_logical_layout_module(fn_inst: InstVec<CoreInstSet>) -> Module<CoreInstSet> {
@@ -73,9 +72,6 @@ pub fn make_logical_layout_module(fn_inst: InstVec<CoreInstSet>) -> Module<CoreI
         function_control: Default::default(),
         function_type: IdRef(type_function),
     });
-    vec.push_inst(OpLabel {
-        id_result: ENTRY_POINT_LABEL,
-    });
     vec.extend(
         fn_inst
             .iter()
@@ -84,7 +80,7 @@ pub fn make_logical_layout_module(fn_inst: InstVec<CoreInstSet>) -> Module<CoreI
     vec.push_inst(OpFunctionEnd {});
 
     // TODO with rspirv2 you can't trivially figure this one out
-    let highest_result_id = 8192;
+    let highest_result_id = 0x3FFFFF;
     Module {
         header: Some(SpirvHeader::new(
             SpirvVersion::new(1, 6),

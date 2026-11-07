@@ -10,10 +10,12 @@ block0(v0: i64, v1: i64):
 
 ; VCode:
 ; block0:
+;   %268435456 = OpLabel
 ;   %195 = OpIAdd %u64 %192 %193
 ;   OpReturn
 ;
 ; Disassembled:
+; %268435456 = OpLabel
 ; %195 = OpIAdd %u64 %192 %193
 ; OpReturn
 
@@ -25,10 +27,12 @@ block0(v0: i64, v1: i64):
 
 ; VCode:
 ; block0:
+;   %268435456 = OpLabel
 ;   %195 = OpISub %u64 %192 %193
 ;   OpReturn
 ;
 ; Disassembled:
+; %268435456 = OpLabel
 ; %195 = OpISub %u64 %192 %193
 ; OpReturn
 
@@ -40,10 +44,12 @@ block0(v0: i64, v1: i64):
 
 ; VCode:
 ; block0:
+;   %268435456 = OpLabel
 ;   %195 = OpIMul %u64 %192 %193
 ;   OpReturn
 ;
 ; Disassembled:
+; %268435456 = OpLabel
 ; %195 = OpIMul %u64 %192 %193
 ; OpReturn
 
