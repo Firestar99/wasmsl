@@ -10,7 +10,7 @@ use rspirv2::Word;
 use rspirv2::binary::WordWriter;
 use rspirv2::core::inst_set::CoreInstSet;
 use rspirv2::inst::InstEncoding;
-use rspirv2::operand::LiteralConst;
+use rspirv2::operand::{IdRef, LiteralConst};
 
 /// spirv EmitInfo
 pub struct EmitInfo {
@@ -148,6 +148,14 @@ impl Inst {
                 }
             }
             MInst::Return => OpReturn {}.into(),
+            MInst::Jump { label, args } => {
+                // TODO bbargs not yet supported, clif opt removes bbargs if value is always dominating
+                assert!(args.is_empty(), "bbargs not yet supported");
+                OpBranch {
+                    target_label: IdRef(label.to_rspirv2()),
+                }
+                .into()
+            }
             MInst::Args { .. } | MInst::Rets { .. } => return None,
         })
     }
