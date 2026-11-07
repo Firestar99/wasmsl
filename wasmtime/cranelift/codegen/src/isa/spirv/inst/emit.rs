@@ -148,6 +148,10 @@ impl Inst {
                 }
             }
             Inst::Return => OpReturn {}.into(),
+            Inst::Label(label) => OpLabel {
+                id_result: label.to_rspirv2(),
+            }
+            .into(),
             Inst::Jump { label, args } => {
                 // TODO bbargs not yet supported, clif opt removes bbargs if value is always dominating
                 assert!(args.is_empty(), "bbargs not yet supported");
