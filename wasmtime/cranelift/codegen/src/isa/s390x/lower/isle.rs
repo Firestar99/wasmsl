@@ -20,6 +20,7 @@ use crate::{
         Opcode, TrapCode, Value, ValueList, condcodes::*, immediates::*, types::*,
     },
     isa::CallConv,
+    isa::unwind::UnwindInst,
     machinst::{
         ArgPair, CallArgList, CallRetList, InstOutput, MachInst, VCodeConstant, VCodeConstantData,
     },

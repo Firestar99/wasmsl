@@ -19,6 +19,7 @@ use crate::{
         TrapCode, Value, ValueList, immediates::*, types::*,
     },
     isa::riscv64::inst::*,
+    isa::unwind::UnwindInst,
     machinst::{ArgPair, CallArgList, CallRetList, InstOutput},
 };
 use alloc::boxed::Box;
