@@ -88,10 +88,7 @@ impl SubTest for TestCompile {
                 target_lexicon::Architecture::Spirv => {
                     let (chunks, rest) = compiled_code.buffer.data().as_chunks::<4>();
                     assert_eq!(rest.len(), 0);
-                    let words = chunks
-                        .iter()
-                        .map(|a| rspirv2::Word(u32::from_ne_bytes(*a)))
-                        .collect();
+                    let words = chunks.iter().copied().map(u32::from_ne_bytes).collect();
                     let module = rspirv2::vec::InstVec::<CoreInstSet>::from_words_unchecked(words);
                     let dis_ctx = cranelift_codegen::isa::spirv::inst::dis_context();
                     format!("{}", module.dis(dis_ctx))
