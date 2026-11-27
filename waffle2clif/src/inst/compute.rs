@@ -65,6 +65,9 @@ impl Waffle2Clif for Compute {
                 Ok(bdr.ins().sextend(ty_out, reduce))
             };
         let result = match op {
+            // select
+            Select | TypedSelect { .. } => bdr.ins().select(arg(2)?, arg(0)?, arg(1)?),
+
             // const
             I32Const { value } => bdr.ins().iconst(I32, value as u64 as i64),
             I64Const { value } => bdr.ins().iconst(I64, value as i64),
