@@ -1,7 +1,7 @@
 use crate::ir::UserStackMap;
 use crate::isa::spirv::inst::{Def, Inst, SpirvCallee};
-use crate::isa::spirv::lower::isle::generated_code::{AluOpRR, MInst, TypeInt};
-use crate::isa::spirv::preamble::dis_context;
+use crate::isa::spirv::lower::isle::generated_code::{AluOpR, AluOpRR, MInst, TypeInt};
+use crate::isa::spirv::preamble::{SPIRV_EXT_INST_GLSL, dis_context};
 use crate::{FrameLayout, MachBuffer, MachInstEmit, MachInstEmitState, VCodeInst, settings};
 use alloc::string::String;
 use core::fmt::Write;
@@ -10,7 +10,8 @@ use rspirv2::Word;
 use rspirv2::binary::WordWriter;
 use rspirv2::core::inst_set::CoreInstSet;
 use rspirv2::inst::InstEncoding;
-use rspirv2::operand::{IdRef, LiteralConst};
+use rspirv2::operand::{IdRef, LiteralConst, LiteralInteger};
+use smallvec::SmallVec;
 
 /// spirv EmitInfo
 pub struct EmitInfo {
@@ -118,6 +119,35 @@ impl Inst {
                 },
             }
             .into(),
+            MInst::AluR { ty, op, d, a } => {
+                let id_result = d.to_rspirv2();
+                let id_result_type = ty.to_rspirv2();
+                let operand = a.to_rspirv2();
+                match op {
+                    AluOpR::IAbs => {
+                        OpExtInst {
+                            id_result_type,
+                            id_result,
+                            set: IdRef(SPIRV_EXT_INST_GLSL),
+                            instruction: LiteralInteger::new(5), // SAbs
+                            id_ref: SmallVec::from_iter([operand]),
+                        }
+                        .into()
+                    }
+                    AluOpR::INeg => OpSNegate {
+                        id_result,
+                        id_result_type,
+                        operand,
+                    }
+                    .into(),
+                    AluOpR::BNot => OpNot {
+                        id_result,
+                        id_result_type,
+                        operand,
+                    }
+                    .into(),
+                }
+            }
             MInst::AluRR { ty, op, d, a, b } => {
                 let id_result = d.to_rspirv2();
                 let id_result_type = ty.to_rspirv2();
@@ -143,6 +173,97 @@ impl Inst {
                         id_result,
                         operand_1,
                         operand_2,
+                    }
+                    .into(),
+                    AluOpRR::UMulExt => OpUMulExtended {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                    AluOpRR::SMulExt => OpSMulExtended {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                    AluOpRR::UDiv => OpUDiv {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                    AluOpRR::SDiv => OpSDiv {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                    AluOpRR::UMod => OpUMod {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                    AluOpRR::SMod => OpSMod {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                    AluOpRR::SRem => OpSRem {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                    AluOpRR::BAnd => OpBitwiseAnd {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                    AluOpRR::BOr => OpBitwiseOr {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                    AluOpRR::BXor => OpBitwiseXor {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                    AluOpRR::UShr => OpShiftRightLogical {
+                        id_result_type,
+                        id_result,
+                        base: operand_1,
+                        shift: operand_2,
+                    }
+                    .into(),
+                    AluOpRR::SShr => OpShiftRightArithmetic {
+                        id_result_type,
+                        id_result,
+                        base: operand_1,
+                        shift: operand_2,
+                    }
+                    .into(),
+                    AluOpRR::IShl => OpShiftLeftLogical {
+                        id_result_type,
+                        id_result,
+                        base: operand_1,
+                        shift: operand_2,
                     }
                     .into(),
                 }
