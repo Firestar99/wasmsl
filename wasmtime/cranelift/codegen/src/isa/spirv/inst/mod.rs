@@ -118,6 +118,10 @@ impl Inst {
         match self {
             Inst::Nop => {}
             Inst::Imm { d, .. } => v.ssa_def(d),
+            Inst::AluR { d, a, .. } => {
+                v.ssa_def(d);
+                v.ssa_use(a);
+            }
             Inst::AluRR { d, a, b, .. } => {
                 v.ssa_def(d);
                 v.ssa_use(a);

@@ -37,6 +37,7 @@ pub fn make_logical_layout_module(fn_inst: InstVec<CoreInstSet>) -> Module<CoreI
     vec.push_inst(OpCapability {
         capability: Capability::Int64,
     });
+    cranelift_codegen::isa::spirv::preamble::push_decl_ext_inst_set_imports(&mut vec);
     vec.push_inst(OpMemoryModel {
         addressing_model: AddressingModel::Logical,
         memory_model: MemoryModel::Simple,

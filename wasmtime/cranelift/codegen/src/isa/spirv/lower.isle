@@ -7,6 +7,18 @@
 (rule (lower (return args))
   (lower_return args))
 
+
+
+;; ----- lower AluR
+(rule (lower (iabs ty a))
+  (spv_iabs ty a))
+(rule (lower (ineg ty a))
+  (spv_ineg ty a))
+(rule (lower (bnot ty a))
+  (spv_bnot ty a))
+
+
+
 ;; ----- lower AluRR
 (rule (lower (iadd ty a b))
   (spv_iadd ty a b))
@@ -14,6 +26,41 @@
   (spv_isub ty a b))
 (rule (lower (imul ty a b))
   (spv_imul ty a b))
+(rule (lower (umulhi ty a b))
+  (spv_umulext ty a b))
+(rule (lower (smulhi ty a b))
+  (spv_smulext ty a b))
+(rule (lower (udiv ty a b))
+  (spv_udiv ty a b))
+(rule (lower (sdiv ty a b))
+  (spv_sdiv ty a b))
+(rule (lower (urem ty a b))
+  (spv_umod ty a b))
+(rule (lower (srem ty a b))
+  (spv_srem ty a b))
+(rule (lower (band ty a b))
+  (spv_band ty a b))
+(rule (lower (bor ty a b))
+  (spv_bor ty a b))
+(rule (lower (bxor ty a b))
+  (spv_bxor ty a b))
+
+
+
+;; ----- lower shifts
+(rule (lower (ushr ty a b))
+  (spv_ushr ty a (spv_sh_mask ty b)))
+(rule (lower (sshr ty a b))
+  (spv_sshr ty a (spv_sh_mask ty b)))
+(rule (lower (ishl ty a b))
+  (spv_ishl ty a (spv_sh_mask ty b)))
+
+(decl spv_sh_mask (Width Value) Use)
+(rule 1 (spv_sh_mask ty b @ (iconst _ (u64_from_imm64 n)))
+  (if-let true (u64_lt n (width_to_bits ty)))
+  b)
+(rule 0 (spv_sh_mask ty b)
+  (spv_band ty b (imm ty (width_to_bits ty))))
 
 
 

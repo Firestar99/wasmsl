@@ -13,6 +13,15 @@
 (rule (width $I64) (Width.I64))
 (convert Type Width width)
 
+(decl pure width_to_bytes (Width) u64)
+(rule (width_to_bytes (Width.I8)) 1)
+(rule (width_to_bytes (Width.I16)) 2)
+(rule (width_to_bytes (Width.I32)) 4)
+(rule (width_to_bytes (Width.I64)) 8)
+
+(decl pure width_to_bits (Width) u64)
+(rule (width_to_bits ty) (u64_mul (width_to_bytes ty) 8))
+
 ; TypeInt is the actual type emitted to SPIR-V. Width may be upcast or downcast to a different type depending on isa
 ; flags to allow emulating i8/i16 in i32 with masking without requiring those features.
 (type TypeInt (enum
@@ -63,6 +72,11 @@
   (Imm (ty TypeInt) (d Def) (imm u64))
 
   ;; Alu
+  (AluR
+    (ty TypeInt)
+    (op AluOpR)
+    (d Def)
+    (a Use))
   (AluRR
     (ty TypeInt)
     (op AluOpRR)
@@ -96,11 +110,46 @@
 
 
 
+;; ----- AluR
+(type AluOpR (enum
+  (IAbs)
+  (INeg)
+  (BNot)
+))
+
+(decl spv_alur (Width AluOpR Use) Use)
+(rule (spv_alur ty op a)
+  (let ((d Reg (alloc_ssa))
+        (_ Unit (emit (MInst.AluR ty op (Def d) a))))
+    (Use d)))
+
+(decl spv_iabs (Width Use) Use)
+(rule (spv_iabs ty a) (spv_alur ty (AluOpR.IAbs) a))
+(decl spv_ineg (Width Use) Use)
+(rule (spv_ineg ty a) (spv_alur ty (AluOpR.INeg) a))
+(decl spv_bnot (Width Use) Use)
+(rule (spv_bnot ty a) (spv_alur ty (AluOpR.BNot) a))
+
+
+
 ;; ----- AluRR
 (type AluOpRR (enum
   (IAdd)
   (ISub)
   (IMul)
+  (UMulExt)
+  (SMulExt)
+  (UDiv)
+  (SDiv)
+  (UMod)
+  (SMod)
+  (SRem)
+  (BAnd)
+  (BOr)
+  (BXor)
+  (UShr) ; OpShiftRightLogical
+  (SShr) ; OpShiftRightArithmetic
+  (IShl) ; OpShiftLeftLogical
 ))
 
 (decl spv_alurr (Width AluOpRR Use Use) Use)
@@ -115,6 +164,32 @@
 (rule (spv_isub ty a b) (spv_alurr ty (AluOpRR.ISub) a b))
 (decl spv_imul (Width Use Use) Use)
 (rule (spv_imul ty a b) (spv_alurr ty (AluOpRR.IMul) a b))
+(decl spv_umulext (Width Use Use) Use)
+(rule (spv_umulext ty a b) (spv_alurr ty (AluOpRR.UMulExt) a b))
+(decl spv_smulext (Width Use Use) Use)
+(rule (spv_smulext ty a b) (spv_alurr ty (AluOpRR.SMulExt) a b))
+(decl spv_udiv (Width Use Use) Use)
+(rule (spv_udiv ty a b) (spv_alurr ty (AluOpRR.UDiv) a b))
+(decl spv_sdiv (Width Use Use) Use)
+(rule (spv_sdiv ty a b) (spv_alurr ty (AluOpRR.SDiv) a b))
+(decl spv_umod (Width Use Use) Use)
+(rule (spv_umod ty a b) (spv_alurr ty (AluOpRR.UMod) a b))
+(decl spv_smod (Width Use Use) Use)
+(rule (spv_smod ty a b) (spv_alurr ty (AluOpRR.SMod) a b))
+(decl spv_srem (Width Use Use) Use)
+(rule (spv_srem ty a b) (spv_alurr ty (AluOpRR.SRem) a b))
+(decl spv_band (Width Use Use) Use)
+(rule (spv_band ty a b) (spv_alurr ty (AluOpRR.BAnd) a b))
+(decl spv_bor (Width Use Use) Use)
+(rule (spv_bor ty a b) (spv_alurr ty (AluOpRR.BOr) a b))
+(decl spv_bxor (Width Use Use) Use)
+(rule (spv_bxor ty a b) (spv_alurr ty (AluOpRR.BXor) a b))
+(decl spv_ushr (Width Use Use) Use)
+(rule (spv_ushr ty a b) (spv_alurr ty (AluOpRR.UShr) a b))
+(decl spv_sshr (Width Use Use) Use)
+(rule (spv_sshr ty a b) (spv_alurr ty (AluOpRR.SShr) a b))
+(decl spv_ishl (Width Use Use) Use)
+(rule (spv_ishl ty a b) (spv_alurr ty (AluOpRR.IShl) a b))
 
 
 
