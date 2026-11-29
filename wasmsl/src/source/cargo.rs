@@ -50,6 +50,7 @@ impl CargoSource {
 impl Source for CargoSource {
     fn compile(self) -> anyhow::Result<Vec<u8>> {
         let output = self.0.exec()?;
+
         let artifact = extract_path(output, "cdylib", "cdylib")?;
         let wasm_bytes = std::fs::read(&artifact)
             .with_context(|| format!("Cargo artifact not found at path: {}", artifact.display()))?;
@@ -65,19 +66,27 @@ fn extract_path(
     let artifacts = msgs
         .filter_map(move |m| {
             m.and_then(|m| {
-                if let format::Message::CompilerArtifact(art) = m.decode()? {
-                    log::trace!("artifact: {art:?}");
-                    if !art.profile.test
-                        && art.target.crate_types == [desired_crate_type]
-                        && art.target.kind == [desired_kind]
-                    {
-                        return Ok(Some(
-                            art.filenames
-                                .first()
-                                .expect("files must exist")
-                                .to_path_buf(),
-                        ));
+                match m.decode()? {
+                    format::Message::CompilerArtifact(art) => {
+                        log::trace!("artifact: {art:?}");
+                        if !art.profile.test
+                            && art.target.crate_types == [desired_crate_type]
+                            && art.target.kind == [desired_kind]
+                        {
+                            return Ok(Some(
+                                art.filenames
+                                    .first()
+                                    .expect("files must exist")
+                                    .to_path_buf(),
+                            ));
+                        }
                     }
+                    format::Message::CompilerMessage(msg) => {
+                        if let Some(rendered) = msg.message.rendered {
+                            println!("{}", rendered);
+                        }
+                    }
+                    _ => {}
                 }
                 Ok(None)
             })
