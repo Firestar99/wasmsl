@@ -85,7 +85,7 @@ impl<S: Source> Compiler<S> {
                 };
 
                 // cranelift
-                let mut comp_ctx = cranelift_codegen::Context::for_function(func_c);
+                let mut comp_ctx = cranelift_codegen::Context::for_function(func_c.clone());
                 let compiled_code = {
                     // comp_ctx.set_disasm(true);
                     let mut settings = settings::builder();
@@ -101,7 +101,7 @@ impl<S: Source> Compiler<S> {
                 };
 
                 // to rspirv2::InstVec
-                let inst_vec = {
+                let mut inst_vec = {
                     let (chunks, rest) = compiled_code.buffer.data().as_chunks::<4>();
                     assert_eq!(rest.len(), 0);
                     let inst_vec = InstVec::<CoreInstSet>::from_words_unchecked(
@@ -109,6 +109,35 @@ impl<S: Source> Compiler<S> {
                     );
                     log::debug!("spirv:\n{}", inst_vec.dis(DisOptions::default()));
                     inst_vec
+                };
+
+                // fake func args as 0 constants
+                let inst_vec = {
+                    use cranelift_codegen::isa::spirv::inst::{
+                        SPIRV_I8, SPIRV_I16, SPIRV_I32, SPIRV_I64,
+                    };
+                    use rspirv2::core::inst::OpConstant;
+                    use rspirv2::operand::{IdResult, LiteralConst};
+
+                    let func_arg_lit: u32 = 123456;
+                    let mut out = InstVec::new();
+                    let params = &func_c.signature.params;
+                    for (i, param) in params.iter().enumerate() {
+                        let (id_result_type, value) = match param.value_type.bytes() {
+                            1 => (SPIRV_I8, LiteralConst::from(func_arg_lit as u8)),
+                            2 => (SPIRV_I16, LiteralConst::from(func_arg_lit as u16)),
+                            4 => (SPIRV_I32, LiteralConst::from(func_arg_lit)),
+                            8 => (SPIRV_I64, LiteralConst::from(func_arg_lit as u64)),
+                            _ => panic!(),
+                        };
+                        out.push_inst(OpConstant {
+                            id_result_type,
+                            id_result: IdResult(192 + i as u32),
+                            value,
+                        });
+                    }
+                    out.append(&mut inst_vec);
+                    out
                 };
 
                 let module = make_logical_layout_module(inst_vec);
