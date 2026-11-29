@@ -20,6 +20,7 @@
               xorg.libXi
               xorg.libXrandr
               wayland
+              spirv-tools
             ];
             LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath([
               libxkbcommon
