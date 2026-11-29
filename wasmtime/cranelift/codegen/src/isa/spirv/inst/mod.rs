@@ -3,7 +3,7 @@
 use crate::MachLabel;
 pub use crate::isa::spirv::inst::emit::EmitInfo;
 pub use crate::isa::spirv::lower::isle::generated_code::{
-    Def, MInst as Inst, SpvLabel, TypeInt, Use,
+    BoolDef, BoolUse, Def, MInst as Inst, SpvLabel, TypeInt, Use,
 };
 use crate::isa::ssa::{SsaAbi, SsaInst};
 use crate::machinst::{
@@ -109,6 +109,25 @@ pub trait SsaOperantVisitorExt: OperandVisitor {
             OperandPos::Early,
         );
     }
+    /// register a definition
+    fn ssa_bool_def(&mut self, reg: &mut BoolDef) {
+        self.add_operand(
+            &mut reg.0,
+            OperandConstraint::Reg,
+            OperandKind::Def,
+            OperandPos::Late,
+        );
+    }
+
+    /// register a use
+    fn ssa_bool_use(&mut self, reg: &mut BoolUse) {
+        self.add_operand(
+            &mut reg.0,
+            OperandConstraint::Reg,
+            OperandKind::Use,
+            OperandPos::Early,
+        );
+    }
 }
 
 impl<T: OperandVisitor> SsaOperantVisitorExt for T {}
@@ -124,6 +143,17 @@ impl Inst {
             }
             Inst::AluRR { d, a, b, .. } => {
                 v.ssa_def(d);
+                v.ssa_use(a);
+                v.ssa_use(b);
+            }
+            Inst::AluCmp { d, a, b, .. } => {
+                v.ssa_bool_def(d);
+                v.ssa_use(a);
+                v.ssa_use(b);
+            }
+            Inst::Select { d, c, a, b, .. } => {
+                v.ssa_def(d);
+                v.ssa_bool_use(c);
                 v.ssa_use(a);
                 v.ssa_use(b);
             }
