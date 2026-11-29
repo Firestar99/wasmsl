@@ -55,6 +55,10 @@
 (rule (output_use (Use x)) (output_reg x))
 (convert Use InstOutput output_use)
 
+(type BoolDef (struct Reg))
+
+(type BoolUse (struct Reg))
+
 (type UseVec (primitive UseVec))
 (decl block_call_uses (BlockCall) UseVec)
 (extern constructor block_call_uses block_call_uses)
@@ -81,6 +85,20 @@
     (ty TypeInt)
     (op AluOpRR)
     (d Def)
+    (a Use)
+    (b Use))
+
+  ;; conditional
+  (AluCmp
+    (ty TypeInt)
+    (op IntCC)
+    (d BoolDef)
+    (a Use)
+    (b Use))
+  (Select
+    (ty TypeInt)
+    (d Def)
+    (c BoolUse)
     (a Use)
     (b Use))
 
@@ -190,6 +208,26 @@
 (rule (spv_sshr ty a b) (spv_alurr ty (AluOpRR.SShr) a b))
 (decl spv_ishl (Width Use Use) Use)
 (rule (spv_ishl ty a b) (spv_alurr ty (AluOpRR.IShl) a b))
+
+
+
+;; ----- conditional
+(decl spv_icmp (Width IntCC Use Use) BoolUse)
+(rule (spv_icmp ty cc a b)
+  (let ((d Reg (alloc_ssa))
+        (_ Unit (emit (MInst.AluCmp ty cc (BoolDef d) a b))))
+    (BoolUse d)))
+
+(decl spv_sel (Width BoolUse Use Use) Use)
+(rule (spv_sel ty c a b)
+  (let ((d Reg (alloc_ssa))
+        (_ Unit (emit (MInst.Select ty (Def d) c a b))))
+    (Use d)))
+
+(decl spv_b2i (Width BoolUse) Use)
+(rule (spv_b2i ty c) (spv_sel ty c (imm ty 1) (imm ty 0)))
+(decl spv_i2b (Width Use) BoolUse)
+(rule (spv_i2b ty a) (spv_icmp ty (IntCC.NotEqual) a (imm ty 0)))
 
 
 

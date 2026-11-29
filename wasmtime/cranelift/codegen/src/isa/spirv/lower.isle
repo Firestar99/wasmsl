@@ -64,6 +64,14 @@
 
 
 
+;; ----- lower conditional
+(rule (lower (icmp ty cc a b))
+  (spv_b2i ty (spv_icmp ty cc a b)))
+(rule (lower (select ty c a b))
+  (spv_sel ty (spv_i2b ty c) a b))
+
+
+
 ;; lower_branch
 (decl partial lower_branch (Inst MachLabelSlice) Unit)
 (rule (lower_branch (jump block_call) (single_target label))

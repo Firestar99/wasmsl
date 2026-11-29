@@ -1,7 +1,8 @@
 use crate::ir::UserStackMap;
 use crate::isa::spirv::inst::{Def, Inst, SpirvCallee};
 use crate::isa::spirv::lower::isle::generated_code::{AluOpR, AluOpRR, MInst, TypeInt};
-use crate::isa::spirv::preamble::{SPIRV_EXT_INST_GLSL, dis_context};
+use crate::isa::spirv::preamble::{SPIRV_BOOL, SPIRV_EXT_INST_GLSL, dis_context};
+use crate::opts::IntCC;
 use crate::{FrameLayout, MachBuffer, MachInstEmit, MachInstEmitState, VCodeInst, settings};
 use alloc::string::String;
 use core::fmt::Write;
@@ -268,6 +269,92 @@ impl Inst {
                     .into(),
                 }
             }
+            MInst::AluCmp { ty: _, op, d, a, b } => {
+                let id_result_type = SPIRV_BOOL;
+                let id_result = d.to_rspirv2();
+                let operand_1 = a.to_rspirv2();
+                let operand_2 = b.to_rspirv2();
+                match op {
+                    IntCC::Equal => OpIEqual {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                    IntCC::NotEqual => OpINotEqual {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                    IntCC::SignedLessThan => OpSLessThan {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                    IntCC::SignedGreaterThanOrEqual => OpSLessThanEqual {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                    IntCC::SignedGreaterThan => OpSGreaterThan {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                    IntCC::SignedLessThanOrEqual => OpSGreaterThanEqual {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                    IntCC::UnsignedLessThan => OpULessThan {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                    IntCC::UnsignedGreaterThanOrEqual => OpULessThanEqual {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                    IntCC::UnsignedGreaterThan => OpUGreaterThan {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                    IntCC::UnsignedLessThanOrEqual => OpUGreaterThanEqual {
+                        id_result_type,
+                        id_result,
+                        operand_1,
+                        operand_2,
+                    }
+                    .into(),
+                }
+            }
+            MInst::Select { ty, d, c, a, b } => OpSelect {
+                id_result_type: ty.to_rspirv2(),
+                id_result: d.to_rspirv2(),
+                condition: c.to_rspirv2(),
+                object_1: a.to_rspirv2(),
+                object_2: b.to_rspirv2(),
+            }
+            .into(),
             MInst::Return => OpReturn {}.into(),
             MInst::Label(label) => OpLabel {
                 id_result: label.to_rspirv2(),
