@@ -60,8 +60,19 @@
 (type BoolUse (struct Reg))
 
 (type UseVec (primitive UseVec))
+(decl use_vec_to_value_regs_vec (UseVec) ValueRegsVec)
+(extern constructor use_vec_to_value_regs_vec use_vec_to_value_regs_vec)
+(convert UseVec ValueRegsVec use_vec_to_value_regs_vec)
+(decl value_regs_vec_to_use_vec (ValueRegsVec) UseVec)
+(extern constructor value_regs_vec_to_use_vec value_regs_vec_to_use_vec)
+(convert ValueRegsVec UseVec value_regs_vec_to_use_vec)
+
 (decl block_call_uses (BlockCall) UseVec)
 (extern constructor block_call_uses block_call_uses)
+
+(decl use_vec_to_inst_output (UseVec) InstOutput)
+(rule (use_vec_to_inst_output uses) (use_vec_to_value_regs_vec uses))
+(convert UseVec InstOutput use_vec_to_inst_output)
 
 (type SpvLabel (struct Reg))
 (decl spv_label (MachLabel) SpvLabel)
@@ -71,8 +82,10 @@
 
 
 ;; ----- Instructions
+(type MInstRaw (primitive MInstRaw))
 (type MInst (enum
   (Nop)
+  (Raw MInstRaw)
   (Imm (ty TypeInt) (d Def) (imm u64))
 
   ;; Alu

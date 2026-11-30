@@ -13,6 +13,9 @@ use crate::machinst::{
 use alloc::vec::Vec;
 use cranelift_entity::EntityRef;
 use regalloc2::{OperandConstraint, OperandKind, OperandPos};
+use rspirv2::core::inst::{OpAccessChain, OpLoad, OpStore};
+pub use rspirv2::core::inst_set::CoreInstSet as MInstRaw;
+use rspirv2::operand::{IdRef, IdResult};
 
 mod emit;
 mod reg;
@@ -128,6 +131,20 @@ pub trait SsaOperantVisitorExt: OperandVisitor {
             OperandPos::Early,
         );
     }
+
+    /// register a definition
+    fn rspirv2_def(&mut self, id: &mut IdResult) {
+        let mut reg = Def::from(*id);
+        self.ssa_def(&mut reg);
+        *id = reg.to_rspirv2();
+    }
+
+    /// register a use
+    fn rspirv2_use(&mut self, id: &mut IdRef) {
+        let mut reg = Use::from(id.0);
+        self.ssa_use(&mut reg);
+        *id = reg.to_rspirv2();
+    }
 }
 
 impl<T: OperandVisitor> SsaOperantVisitorExt for T {}
@@ -136,6 +153,38 @@ impl Inst {
     fn get_operands(&mut self, v: &mut impl OperandVisitor) {
         match self {
             Inst::Nop => {}
+            // TODO this is nigh impossible to implement without refactoring rspirv2 into a visitor pattern
+            Inst::Raw(inst) => {
+                use rspirv2::core::inst_set::CoreInstSet::*;
+                match inst {
+                    AccessChain(OpAccessChain {
+                        id_result,
+                        // base,
+                        indexes,
+                        ..
+                    }) => {
+                        v.rspirv2_def(id_result);
+                        // HACK: base is not an ssa-allocated value and should be kept as is
+                        // v.rspirv2_use(base);
+                        for i in indexes {
+                            v.rspirv2_use(i);
+                        }
+                    }
+                    Load(OpLoad {
+                        id_result, pointer, ..
+                    }) => {
+                        v.rspirv2_def(id_result);
+                        v.rspirv2_use(pointer);
+                    }
+                    Store(OpStore {
+                        pointer, object, ..
+                    }) => {
+                        v.rspirv2_use(pointer);
+                        v.rspirv2_use(object);
+                    }
+                    _ => panic!("unsupported inline asm instruction"),
+                }
+            }
             Inst::Imm { d, .. } => v.ssa_def(d),
             Inst::AluR { d, a, .. } => {
                 v.ssa_def(d);

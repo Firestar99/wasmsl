@@ -111,6 +111,7 @@ impl Inst {
         use rspirv2::core::inst::*;
         Some(match self {
             MInst::Nop => OpNop {}.into(),
+            MInst::Raw(raw) => raw.clone(),
             MInst::Imm { ty, d, imm } => OpConstant {
                 id_result_type: ty.to_rspirv2(),
                 id_result: d.to_rspirv2(),

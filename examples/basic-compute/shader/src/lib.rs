@@ -7,23 +7,34 @@ fn panic_handler(_: &core::panic::PanicInfo) -> ! {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn bla(a: i32) -> i32 {
+pub extern "C" fn bla() {
+    let a = unsafe { spv_read(0) };
     let bla = array_bla(a);
-    bla.iter()
+    let out = bla
+        .iter()
         .copied()
         .filter(|&i| i > 5)
         .flat_map(|i| [0, 1, 2].map(|j| i + j))
         // .filter(|&i| i > 5)
-        .sum()
+        .sum();
+    unsafe {
+        spv_write(1, out);
+    }
 }
 
 #[inline(never)]
 #[unsafe(no_mangle)]
-pub extern "C" fn compute(i: i32) -> i32 {
+pub extern "C" fn compute(i: u32) -> u32 {
     (i - 2) * 5 + 2
 }
 
-fn array_bla(a: i32) -> [i32; 4] {
+#[link(wasm_import_module = "spirv")]
+unsafe extern "C" {
+    fn spv_read(offset: u32) -> u32;
+    fn spv_write(offset: u32, value: u32);
+}
+
+fn array_bla(a: u32) -> [u32; 4] {
     let bla = [1, 2, 3, 4];
     bla.map(|i| i + a)
 }

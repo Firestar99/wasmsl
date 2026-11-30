@@ -2,10 +2,11 @@
 
 use crate::isa::spirv::inst::TypeInt;
 use alloc::string::String;
-use rspirv2::core::inst::{OpExtInstImport, OpTypeBool, OpTypeInt, OpTypeVoid};
+use rspirv2::core::inst::{OpExtInstImport, OpTypeBool, OpTypeInt, OpTypePointer, OpTypeVoid};
 use rspirv2::core::inst_set::CoreInstSet;
+use rspirv2::core::operands::StorageClass;
 use rspirv2::dis::{DisContext, DisOptions};
-use rspirv2::operand::{IdResult, IdResultType, LiteralInteger, LiteralString};
+use rspirv2::operand::{IdRef, IdResult, IdResultType, LiteralInteger, LiteralString};
 use rspirv2::vec::InstVec;
 
 // Note that IdResult `0` is reserved and must not be used.
@@ -25,6 +26,10 @@ pub const SPIRV_I32: IdResultType = IdResultType(IdResult(5));
 pub const SPIRV_I64: IdResultType = IdResultType(IdResult(6));
 /// The id of the `GLSL` extended instruction set
 pub const SPIRV_EXT_INST_GLSL: IdResult = IdResult(7);
+/// TODO DERP
+pub const SPIRV_PTR_STORAGE_BUFFER_I32: IdResultType = IdResultType(IdResult(8));
+/// TODO DERP
+pub const SPIRV_BUFFER_0: IdResult = IdResult(9);
 
 /// The global spirv preamble to define all the types
 pub fn preamble() -> InstVec<CoreInstSet> {
@@ -49,6 +54,11 @@ pub fn push_decl_types(vec: &mut InstVec<CoreInstSet>) {
             signedness: LiteralInteger::new(0),
         });
     }
+    vec.push_inst(OpTypePointer {
+        id_result: SPIRV_PTR_STORAGE_BUFFER_I32.0,
+        storage_class: StorageClass::StorageBuffer,
+        ty: IdRef(SPIRV_I32.0),
+    });
 }
 
 /// push `ExtInstSet` imports

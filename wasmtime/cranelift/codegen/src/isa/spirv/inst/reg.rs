@@ -41,6 +41,12 @@ macro_rules! decl_reg_kind {
             }
         }
 
+        impl From<IdResult> for $name {
+            fn from(value: IdResult) -> Self {
+                Self::new(value.0 as usize)
+            }
+        }
+
         impl Display for $name {
             fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
                 write!(f, "%{}", self.index())

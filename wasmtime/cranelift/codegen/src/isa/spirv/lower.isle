@@ -72,6 +72,14 @@
 
 
 
+;; ----- inline asm functions
+(decl spv_inline_asm (SigRef ExternalName UseVec) UseVec)
+(extern constructor spv_inline_asm spv_inline_asm)
+(rule (lower (call (func_ref_data sig_ref name _ false) args))
+    (spv_inline_asm sig_ref name (put_in_regs_vec args)))
+
+
+
 ;; lower_branch
 (decl partial lower_branch (Inst MachLabelSlice) Unit)
 (rule (lower_branch (jump block_call) (single_target label))
