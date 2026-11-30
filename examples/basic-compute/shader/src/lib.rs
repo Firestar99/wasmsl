@@ -7,22 +7,34 @@ fn panic_handler(_: &core::panic::PanicInfo) -> ! {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn bla(a: u32) -> u32 {
+pub extern "C" fn bla() {
+    let a = unsafe { spv_read(0) };
     let bla = array_bla(a);
-    let out = bla.iter()
+    let out = bla
+        .iter()
         .copied()
         .filter(|&i| i > 5)
-        .flat_map(|i| [0, 1, 2].map(|j| i as i64 + j))
+        .flat_map(|i| [0, 1, 2].map(|j| i as u64 + j))
         // .filter(|&i| i > 5)
-        .sum::<i64>();
-    let out_array = unsafe { core::mem::transmute::<_, [u32; 2]>(out) };
-    out_array[0] + out_array[1]
+        .sum::<u64>();
+    let foo_array = unsafe { core::mem::transmute::<_, [u32; 2]>(out) };
+    for i in 0..foo_array.len() {
+        unsafe {
+            spv_write(1 + i as u32, foo_array[i]);
+        }
+    }
 }
 
 #[inline(never)]
 #[unsafe(no_mangle)]
-pub extern "C" fn compute(i: i32) -> i32 {
+pub extern "C" fn compute(i: u32) -> u32 {
     (i - 2) * 5 + 2
+}
+
+#[link(wasm_import_module = "spirv")]
+unsafe extern "C" {
+    fn spv_read(offset: u32) -> u32;
+    fn spv_write(offset: u32, value: u32);
 }
 
 fn array_bla(a: u32) -> [u32; 4] {
