@@ -18,8 +18,6 @@ mod emit;
 mod reg;
 mod ty;
 
-pub use ty::*;
-
 /// [`Callee`] for spirv
 pub type SpirvCallee = Callee<SsaAbi<Inst>>;
 /// A Vec of [`Use`]

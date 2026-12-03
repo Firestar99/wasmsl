@@ -120,7 +120,7 @@ impl<S: Source> Compiler<S> {
 
                 // fake func args as 0 constants
                 let inst_vec = {
-                    use cranelift_codegen::isa::spirv::inst::{
+                    use cranelift_codegen::isa::spirv::preamble::{
                         SPIRV_I8, SPIRV_I16, SPIRV_I32, SPIRV_I64,
                     };
                     use rspirv2::core::inst::OpConstant;

@@ -3,7 +3,7 @@
 //! See "2.4. Logical Layout of a Module"
 //! <https://registry.khronos.org/SPIR-V/specs/unified1/SPIRV.html#LogicalLayout>
 
-use cranelift_codegen::isa::spirv::inst::SPIRV_VOID;
+use cranelift_codegen::isa::spirv::preamble::SPIRV_VOID;
 use rspirv2::core::inst::{
     OpCapability, OpEntryPoint, OpExecutionMode, OpFunction, OpFunctionEnd, OpMemoryModel,
     OpTypeFunction,
@@ -55,7 +55,7 @@ pub fn make_logical_layout_module(fn_inst: InstVec<CoreInstSet>) -> Module<CoreI
             LiteralInteger::new(1),
         ),
     });
-    cranelift_codegen::isa::spirv::inst::push_preamble(&mut vec);
+    cranelift_codegen::isa::spirv::preamble::push_decl_types(&mut vec);
     let type_function = vec.push_inst(OpTypeFunction {
         id_result: TYPE_FUNCTION_VOID,
         return_type: IdRef(SPIRV_VOID.0),
