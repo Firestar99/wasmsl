@@ -1,7 +1,7 @@
 use crate::ir::UserStackMap;
-use crate::isa::spirv::inst::ty::dis_context;
 use crate::isa::spirv::inst::{Def, Inst, SpirvCallee};
 use crate::isa::spirv::lower::isle::generated_code::{AluOpRR, MInst, TypeInt};
+use crate::isa::spirv::preamble::dis_context;
 use crate::{FrameLayout, MachBuffer, MachInstEmit, MachInstEmitState, VCodeInst, settings};
 use alloc::string::String;
 use core::fmt::Write;

@@ -2,7 +2,9 @@
 
 use crate::MachLabel;
 pub use crate::isa::spirv::inst::emit::EmitInfo;
-pub use crate::isa::spirv::lower::isle::generated_code::{Def, MInst as Inst, SpvLabel, Use};
+pub use crate::isa::spirv::lower::isle::generated_code::{
+    Def, MInst as Inst, SpvLabel, TypeInt, Use,
+};
 use crate::isa::ssa::{SsaAbi, SsaInst};
 use crate::machinst::{
     ArgPair, CallType, Callee, MachTerminator, OperandVisitor, OperandVisitorImpl, RetPair,
@@ -15,8 +17,6 @@ use regalloc2::{OperandConstraint, OperandKind, OperandPos};
 mod emit;
 mod reg;
 mod ty;
-
-pub use ty::*;
 
 /// [`Callee`] for spirv
 pub type SpirvCallee = Callee<SsaAbi<Inst>>;

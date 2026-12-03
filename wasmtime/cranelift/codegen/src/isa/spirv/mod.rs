@@ -19,8 +19,9 @@ use alloc::{boxed::Box, vec::Vec};
 use cranelift_control::ControlPlane;
 use target_lexicon::{Architecture, Triple};
 
-pub mod inst;
+mod inst;
 mod lower;
+pub mod preamble;
 mod settings;
 
 /// A spirv backend.
