@@ -4,6 +4,9 @@ members = [
 	"waffle2clif",
 	"examples/basic-compute",
 	"examples/basic-compute/shader",
+	"tests/runtests",
+	"tests/runtests/shaders",
+	"tests/runtests/macros",
 ]
 exclude = [
 	"wasmtime",

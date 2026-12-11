@@ -876,6 +876,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "runtests"
+version = "0.1.0"
+
+[[package]]
+name = "runtests-macros"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+]
+
+[[package]]
+name = "runtests-shaders"
+version = "0.1.0"
+dependencies = [
+ "runtests-macros",
+]
+
+[[package]]
 name = "rustc-demangle"
 version = "0.1.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
