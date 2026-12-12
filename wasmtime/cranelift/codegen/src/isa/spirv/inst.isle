@@ -31,11 +31,13 @@
   (I64)
 ))
 (decl type_int (Width) TypeInt)
-(rule (type_int (Width.I8)) (TypeInt.I32))
-(rule (type_int (Width.I16)) (TypeInt.I32))
+(rule (type_int (Width.I8)) (TypeInt.I8))
+(rule (type_int (Width.I16)) (TypeInt.I16))
 (rule (type_int (Width.I32)) (TypeInt.I32))
 (rule (type_int (Width.I64)) (TypeInt.I64))
 (convert Width TypeInt type_int)
+
+(type Sign (enum (U) (S)))
 
 
 
@@ -87,6 +89,14 @@
     (d Def)
     (a Use)
     (b Use))
+
+  ;; convert
+  (Convert
+    (from TypeInt)
+    (to TypeInt)
+    (sign Sign)
+    (d Def)
+    (a Use))
 
   ;; conditional
   (AluCmp
@@ -208,6 +218,19 @@
 (rule (spv_sshr ty a b) (spv_alurr ty (AluOpRR.SShr) a b))
 (decl spv_ishl (Width Use Use) Use)
 (rule (spv_ishl ty a b) (spv_alurr ty (AluOpRR.IShl) a b))
+
+
+
+;; ----- convert
+(decl spv_convert (Width Width Sign Use) Use)
+(rule (spv_convert from to sign a)
+  (let ((d Reg (alloc_ssa))
+        (_ Unit (emit (MInst.Convert from to sign (Def d) a))))
+    (Use d)))
+(decl spv_uconvert (Width Width Use) Use)
+(rule (spv_uconvert from to a) (spv_convert from to (Sign.U) a))
+(decl spv_sconvert (Width Width Use) Use)
+(rule (spv_sconvert from to a) (spv_convert from to (Sign.S) a))
 
 
 

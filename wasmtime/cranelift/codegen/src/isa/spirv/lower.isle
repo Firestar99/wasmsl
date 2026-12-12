@@ -64,6 +64,16 @@
 
 
 
+;; ----- lower convert
+(rule (lower (ireduce to a @ (value_type from)))
+  (spv_uconvert from to a))
+(rule (lower (uextend to a @ (value_type from)))
+  (spv_uconvert from to a))
+(rule (lower (sextend to a @ (value_type from)))
+  (spv_sconvert from to a))
+
+
+
 ;; ----- lower conditional
 (rule (lower (icmp ty cc a b))
   (spv_b2i ty (spv_icmp ty cc a b)))

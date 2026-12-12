@@ -3,7 +3,7 @@
 use crate::MachLabel;
 pub use crate::isa::spirv::inst::emit::EmitInfo;
 pub use crate::isa::spirv::lower::isle::generated_code::{
-    BoolDef, BoolUse, Def, MInst as Inst, SpvLabel, TypeInt, Use,
+    BoolDef, BoolUse, Def, MInst as Inst, Sign, SpvLabel, TypeInt, Use,
 };
 use crate::isa::ssa::{SsaAbi, SsaInst};
 use crate::machinst::{
@@ -145,6 +145,10 @@ impl Inst {
                 v.ssa_def(d);
                 v.ssa_use(a);
                 v.ssa_use(b);
+            }
+            Inst::Convert { d, a, .. } => {
+                v.ssa_def(d);
+                v.ssa_use(a);
             }
             Inst::AluCmp { d, a, b, .. } => {
                 v.ssa_bool_def(d);

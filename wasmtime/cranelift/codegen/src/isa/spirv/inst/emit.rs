@@ -1,5 +1,5 @@
 use crate::ir::UserStackMap;
-use crate::isa::spirv::inst::{Def, Inst, SpirvCallee, TypeInt};
+use crate::isa::spirv::inst::{Def, Inst, Sign, SpirvCallee, TypeInt};
 use crate::isa::spirv::lower::isle::generated_code::{AluOpR, AluOpRR};
 use crate::isa::spirv::preamble::{SPIRV_BOOL, SPIRV_EXT_INST_GLSL, dis_context};
 use crate::opts::IntCC;
@@ -265,6 +265,31 @@ impl Inst {
                         id_result,
                         base: operand_1,
                         shift: operand_2,
+                    }
+                    .into(),
+                }
+            }
+            Inst::Convert {
+                from: _,
+                to,
+                sign,
+                d,
+                a,
+            } => {
+                let id_result = d.to_rspirv2();
+                let id_result_type = to.to_rspirv2();
+                let a = a.to_rspirv2();
+                match sign {
+                    Sign::U => OpUConvert {
+                        id_result_type,
+                        id_result,
+                        unsigned_value: a,
+                    }
+                    .into(),
+                    Sign::S => OpSConvert {
+                        id_result_type,
+                        id_result,
+                        signed_value: a,
                     }
                     .into(),
                 }
